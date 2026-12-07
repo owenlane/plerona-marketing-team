@@ -66,6 +66,7 @@ Use the time zone in `my-team/client-profile.md` (taken from the computer clock 
 - `tools/make_pdf.py <in.md> <out.pdf> [--title T]` — PDF from markdown.
 - `tools/make_page.py <in.md> <out.html> [--title T]` — visual page (also the PDF fallback).
 - `tools/fetch_drive.py <url> <out_dir>` — download a public Google Drive file.
+- Editing exports from one `EDIT_PLAN.json`: `tools/make_edit_plan.py`, `make_fcpxml.py`, `make_xmeml.py`, `make_edl.py`, `make_srt.py`, `make_capcut_pack.py`, `make_adobe_jsx.py`, `check_timeline.py`; `tools/setup_editing.sh`/`.ps1` connects or records editing apps.
 - `tools/ask-agent.sh` / `tools/ask-agent.ps1 <role> "<task>" [--dry-run]` — hand a job to another team chat.
 - `setup.sh` / `setup.ps1` (`--dry-run`, `--reset`) — create and open the 4 team chats.
 - Skills: `.claude/skills/pdf-output/SKILL.md`, `.claude/skills/video-editing/SKILL.md`.

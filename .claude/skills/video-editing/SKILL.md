@@ -6,11 +6,25 @@ description: Runbooks for the Editor - how to edit the user's footage with Premi
 
 Read `my-team/editor-preferences.md` and `my-team/style-bible.md` first; they decide captions, pacing, zoom strength, music and grade. A user's order for this job beats the preferences.
 
+## Works with every editor
+| App | How the Editor works with it | Automatic | You do | Needs / limits |
+|---|---|---|---|---|
+| **Premiere Pro** | Drives Premiere through a free plugin (MCP): cut, color/LUT, captions, sound, export | Whole edit | One-time: start the MCP Bridge panel | Node.js; Mac + Windows. Without the plugin: a timeline file (FCP7 XML) you import |
+| **After Effects** | Plugin (MCP) builds animated titles/overlays and renders them | Titles + overlays | One-time: allow scripts in Preferences | Node.js. Without the plugin: a script you run (File > Scripts) |
+| **Photoshop** | Plugin (community MCP) for thumbnails | Thumbnail | Nothing | Newer plugin. Without it: a script you run (File > Scripts) |
+| **Final Cut Pro** | Builds the whole timeline as an FCPXML: cuts, zooms, titles, captions, markers, music | Timeline | File > Import > XML, then export | Mac only; no automation API exists |
+| **DaVinci Resolve** | Studio: scripting API imports and renders. Free: FCPXML/EDL timeline | Studio: all. Free: timeline | Free: File > Import > Timeline, then render | External scripting is Studio-only |
+| **CapCut** | A ready-to-drag pack: cut clips (zooms done), captions file, music, numbered steps | Cuts, zooms, captions file | Drag in, follow ~8 steps, export | No API, project files are encrypted |
+| **iMovie, Shotcut, Kdenlive, Avid, Vegas…** | Timeline files (FCP7 XML, EDL), captions (SRT), or the clips pack | Cuts (+ zooms in XML) | Import, export | Titles/captions styling done in the app |
+| **No editing app** | ffmpeg renders the finished video | Whole edit (basic) | Nothing | ffmpeg (free) |
+
+Plan once in `EDIT_PLAN.json` (format + exporters: `EDIT_PLAN.md` in this folder), then follow the runbook for the user's app: `apps/premiere-pro.md`, `apps/after-effects.md`, `apps/photoshop.md`, `apps/final-cut-pro.md`, `apps/davinci-resolve.md`, `apps/capcut.md`, `apps/other-editors.md`. The app comes from `my-team/editor-preferences.md`, then `my-team/editing-apps.json` (`preferred`), then `my-team/tools.json`. One Adobe app at a time, always.
+
 ## 0. Before any edit
 1. Check tools: `my-team/tools.json` (`best_edit_path`). Refresh: `python3 tools/check_setup.py --json my-team/tools.json` (or `python`).
 2. Work folder: `outputs/edits/YYYY-MM-DD_<slug>/` (create with `mkdir -p` on Mac/Linux, `mkdir` on Windows). Never write into the user's original footage folder; never overwrite originals.
 3. Downloads from Drive go to `footage/` via `tools/fetch_drive.py`.
-4. Write `EDIT_PLAN.md` in the work folder (layout below), then execute.
+4. Write `EDIT_PLAN.md` (human notes, layout below) AND `EDIT_PLAN.json` (machine plan, see `EDIT_PLAN.md` in this folder) in the work folder, then execute with the user's app runbook.
 
 ### EDIT_PLAN.md layout
 ```

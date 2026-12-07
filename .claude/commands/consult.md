@@ -51,8 +51,8 @@ Before Question 1, silently run `python3 tools/check_setup.py --json my-team/too
 13. What editing style do you want? Reference videos you love, captions, pacing (fast/medium/slow), zooms, music, sound effects. If you have a style pack folder (see `templates/style-pack/README.md`) or a reference video, give me its path or link.
     *Example: Big bold captions, fast, light zooms, quiet music. Or: my style pack is in Desktop/my-style-pack.*
     If they give a style pack or reference video: read it (every .md spec, list the LUT, sound kit, fonts, reference videos; follow paths it points to). Its explicit specs WIN over the defaults when you write the style bible and editor preferences, and record the pack's absolute path in `my-team/editor-preferences.md` under "Style pack".
-14. Which editing app do you have, if any? (Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut, none)
-    Pre-fill from `my-team/tools.json`, e.g. "I see Premiere Pro on this computer. Use that?" If nothing was found: "I didn't find an editing app on this computer. Do you use one?"
+14. Which editing app do you use, if any? (Premiere Pro, After Effects, Final Cut Pro, DaVinci Resolve, CapCut, iMovie, Shotcut, Kdenlive, Avid, or none). Your Editor works with all of them.
+    Pre-fill from `my-team/editing-apps.json` (written by setup) or `my-team/tools.json`, e.g. "I see Premiere Pro and DaVinci Resolve on this computer. Which one should I edit in?" If nothing was found: "I didn't find an editing app on this computer. Do you use one?"
 
 Defaults for skipped answers: business type "personal brand"; platforms "Instagram Reels, TikTok, YouTube Shorts"; posting "3 per week", horizon "weekly"; script style "mix"; delivery "PDF"; filming "phone, vertical"; comfortable "talking to camera"; creators "none"; editing "medium pacing, captions on, light zooms, no music"; app = what check_setup found, else "none". Name, mission and audience have no default: mark them `UNKNOWN` and ask about them once, later.
 

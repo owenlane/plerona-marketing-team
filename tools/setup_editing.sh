@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Connect your editing apps (Premiere Pro, After Effects, Photoshop) to your Editor.
+# Connect your editing apps to your Editor: records Final Cut Pro, DaVinci Resolve, CapCut,
+# iMovie, Shotcut, Kdenlive and Avid, and connects Premiere Pro, After Effects, Photoshop (plugins).
 # Mac. Called by setup.sh after your team chats exist; safe to run again anytime:
 #
 #   bash tools/setup_editing.sh            detect apps, offer to install the free plugins, write settings
@@ -23,9 +24,19 @@ say() { printf '%s\n' "$*"; }
 
 say ""
 say "Connecting your editing apps to your Editor..."
+# Every editing app (Final Cut Pro, DaVinci Resolve, CapCut, iMovie, Shotcut, Kdenlive, Avid, Adobe):
+# record what's installed and which ones the Editor should prepare work for. Nothing is installed here.
+PYREC="$(command -v python3 2>/dev/null || command -v python 2>/dev/null)"
+if [ -n "$PYREC" ]; then
+  RECARGS=()
+  [ "$DRY" = 1 ] && RECARGS+=(--dry-run)
+  [ "$YES" = 1 ] && RECARGS+=(--yes)
+  "$PYREC" tools/record_editing_apps.py ${RECARGS[@]+"${RECARGS[@]}"} || true
+fi
+
 if [ "$(uname -s 2>/dev/null)" != "Darwin" ]; then
-  say "  Automatic Premiere/After Effects control is set up on Mac only (Windows: setup.ps1)."
-  say "  Your Editor will use ffmpeg or step-by-step instructions instead."
+  say "  Adobe plugin control is set up on Mac here (Windows: setup.ps1). Your Editor will use timelines,"
+  say "  packs, ffmpeg or step-by-step instructions for your apps."
   exit 0
 fi
 

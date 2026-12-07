@@ -56,68 +56,80 @@ def first_match(patterns):
     return None
 
 
+# key -> (Mac patterns under /Applications, Windows patterns under Program Files,
+#         Windows patterns under LOCALAPPDATA, Linux patterns / commands)
+APP_TABLE = {
+    "premiere_pro": (["Adobe Premiere Pro 20*/Adobe Premiere Pro 20*.app", "Adobe Premiere Pro*.app"],
+                     [r"Adobe\Adobe Premiere Pro*\Adobe Premiere Pro.exe"], [], []),
+    "after_effects": (["Adobe After Effects 20*/Adobe After Effects 20*.app"],
+                      [r"Adobe\Adobe After Effects*\Support Files\AfterFX.exe"], [], []),
+    "photoshop": (["Adobe Photoshop 20*/Adobe Photoshop 20*.app"],
+                  [r"Adobe\Adobe Photoshop*\Photoshop.exe"], [], []),
+    "final_cut_pro": (["Final Cut Pro*.app"], [], [], []),
+    "davinci_resolve": (["DaVinci Resolve/DaVinci Resolve*.app", "DaVinci Resolve*/DaVinci Resolve*.app",
+                         "DaVinci Resolve*.app"],
+                        [r"Blackmagic Design\DaVinci Resolve\Resolve.exe"], [],
+                        ["/opt/resolve/bin/resolve", "/opt/resolve*/bin/resolve", "cmd:resolve"]),
+    "capcut": (["CapCut*.app"], [r"CapCut\CapCut.exe", r"CapCut*\CapCut.exe"],
+               [r"CapCut\Apps\CapCut.exe", r"CapCut\Apps\*\CapCut.exe", r"Programs\CapCut\CapCut.exe"], []),
+    "imovie": (["iMovie*.app"], [], [], []),
+    "shotcut": (["Shotcut*.app"], [r"Shotcut\shotcut.exe"], [r"Programs\Shotcut\shotcut.exe"],
+                ["cmd:shotcut", "/usr/bin/shotcut", "/snap/bin/shotcut"]),
+    "kdenlive": (["kdenlive*.app", "Kdenlive*.app"], [r"kdenlive\bin\kdenlive.exe"], [],
+                 ["cmd:kdenlive", "/snap/bin/kdenlive"]),
+    "avid_media_composer": (["Avid Media Composer*/AvidMediaComposer.app", "Avid Media Composer*.app"],
+                            [r"Avid\Avid Media Composer\AvidMediaComposer.exe"], [], []),
+}
+
+
 def find_apps(system):
+    """Return {key: display name or None}. Names only, never full paths."""
     home = os.path.expanduser("~")
     apps = {}
-    if system == "mac":
-        roots = ["/Applications", os.path.join(home, "Applications")]
-        def mac(*names):
-            pats = []
-            for r in roots:
-                for n in names:
-                    pats.append(os.path.join(r, n))
-            return first_match(pats)
-        apps["premiere_pro"] = mac("Adobe Premiere Pro*/Adobe Premiere Pro*.app",
-                                   "Adobe Premiere Pro*.app")
-        apps["davinci_resolve"] = mac("DaVinci Resolve/DaVinci Resolve.app",
-                                      "DaVinci Resolve*/DaVinci Resolve*.app", "DaVinci Resolve*.app")
-        apps["final_cut_pro"] = mac("Final Cut Pro*.app")
-        apps["capcut"] = mac("CapCut*.app")
-    elif system == "windows":
-        pf = [os.environ.get("ProgramFiles", r"C:\Program Files"),
-              os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
-              os.environ.get("ProgramW6432", "")]
-        local = os.environ.get("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
-        def win(rel_list, extra=()):
-            pats = [os.path.join(p, r) for p in pf if p for r in rel_list] + list(extra)
-            return first_match(pats)
-        apps["premiere_pro"] = win([r"Adobe\Adobe Premiere Pro*\Adobe Premiere Pro.exe"])
-        if apps["premiere_pro"]:
-            apps["premiere_pro"] = first_match([os.path.join(p, r"Adobe\Adobe Premiere Pro*")
-                                                for p in pf if p]) or "Adobe Premiere Pro"
-        apps["davinci_resolve"] = win([r"Blackmagic Design\DaVinci Resolve\Resolve.exe"])
-        if apps["davinci_resolve"]:
-            apps["davinci_resolve"] = "DaVinci Resolve"
-        apps["final_cut_pro"] = None  # Mac only
-        apps["capcut"] = win([r"CapCut\CapCut.exe", r"CapCut*\CapCut.exe"],
-                             [os.path.join(local, "CapCut", "Apps", "CapCut.exe"),
-                              os.path.join(local, "CapCut", "Apps", "*", "CapCut.exe"),
-                              os.path.join(local, "Programs", "CapCut", "CapCut.exe")])
-        if apps["capcut"]:
-            apps["capcut"] = "CapCut"
-    else:
-        apps["premiere_pro"] = None   # not available on Linux
-        res = first_match(["/opt/resolve/bin/resolve", "/opt/resolve*/bin/resolve",
-                           os.path.join(home, "resolve", "bin", "resolve")])
-        if not res and _safe(lambda: shutil.which("resolve")):
-            res = "resolve"
-        apps["davinci_resolve"] = "DaVinci Resolve" if res else None
-        apps["final_cut_pro"] = None
-        apps["capcut"] = None
+    for key, (mac_pats, win_pats, local_pats, linux_pats) in APP_TABLE.items():
+        found = None
+        if system == "mac":
+            pats = [os.path.join(r, p) for r in ("/Applications", os.path.join(home, "Applications"))
+                    for p in mac_pats]
+            found = first_match(pats)
+        elif system == "windows":
+            pf = [os.environ.get("ProgramFiles", r"C:\Program Files"),
+                  os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                  os.environ.get("ProgramW6432", "")]
+            local = os.environ.get("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
+            pats = [os.path.join(p, r) for p in pf if p for r in win_pats] + \
+                   [os.path.join(local, r) for r in local_pats]
+            hit = first_match(pats)
+            if hit:
+                found = {"premiere_pro": "Adobe Premiere Pro", "after_effects": "Adobe After Effects",
+                         "photoshop": "Adobe Photoshop", "davinci_resolve": "DaVinci Resolve"}.get(key, hit)
+        else:
+            for p in linux_pats:
+                if p.startswith("cmd:"):
+                    if _safe(lambda: shutil.which(p[4:])):
+                        found = p[4:]
+                        break
+                elif first_match([p]):
+                    found = first_match([p])
+                    break
+        apps[key] = found
+    # Resolve: Studio (paid) allows external scripting; the free version doesn't.
+    r = apps.get("davinci_resolve")
+    apps["davinci_resolve_studio"] = bool(r and "studio" in r.lower()) if r else None
+    if system == "windows" and r:
+        apps["davinci_resolve_studio"] = None  # can't tell from the install folder on Windows
     return apps
 
 
 def best_path(apps, ffmpeg):
-    if apps.get("premiere_pro"):
-        return "premiere_pro"
-    if apps.get("davinci_resolve"):
-        return "davinci_resolve"
-    if apps.get("final_cut_pro"):
-        return "final_cut_pro"
+    for key in ("premiere_pro", "final_cut_pro", "davinci_resolve"):
+        if apps.get(key):
+            return key
     if ffmpeg:
         return "ffmpeg"
-    if apps.get("capcut"):
-        return "capcut_instructions"
+    for key in ("capcut", "imovie", "shotcut", "kdenlive", "avid_media_composer"):
+        if apps.get(key):
+            return key + "_import"
     return "instructions_only"
 
 
@@ -147,8 +159,9 @@ def collect():
     ffmpeg = tool_version("ffmpeg")
     ffprobe = tool_version("ffprobe")
     apps = _safe(lambda: find_apps(system), {}) or {}
-    for k in ("premiere_pro", "davinci_resolve", "final_cut_pro", "capcut"):
+    for k in APP_TABLE:
         apps.setdefault(k, None)
+    opentimeline = _safe(lambda: __import__("opentimelineio") and True, False)
     return {
         "os": system,
         "os_version": _safe(platform.release, "") or "",
@@ -160,33 +173,40 @@ def collect():
         "ffprobe": ffprobe,
         "apps": apps,
         "best_edit_path": best_path(apps, ffmpeg),
+        "opentimelineio": bool(opentimeline),
         "checked": _safe(lambda: datetime.datetime.now().astimezone().isoformat(timespec="seconds"), ""),
     }
 
 
-LABELS = {"premiere_pro": "Premiere Pro", "davinci_resolve": "DaVinci Resolve",
-          "final_cut_pro": "Final Cut Pro", "capcut": "CapCut"}
+LABELS = {"premiere_pro": "Premiere Pro", "after_effects": "After Effects", "photoshop": "Photoshop",
+          "final_cut_pro": "Final Cut Pro", "davinci_resolve": "DaVinci Resolve", "capcut": "CapCut",
+          "imovie": "iMovie", "shotcut": "Shotcut", "kdenlive": "Kdenlive",
+          "avid_media_composer": "Avid Media Composer"}
 OS_LABEL = {"mac": "Mac", "windows": "Windows", "linux": "Linux"}
 
 
 def report(info):
     yes = lambda v: ("yes (%s)" % v) if v and v != "installed" else ("yes" if v else "not found")
     lines = ["Setup check",
-             "  %-17s%s %s" % ("Computer:", OS_LABEL.get(info["os"], info["os"]), info["os_version"]),
-             "  %-17s%s (UTC%s)" % ("Time zone:", info.get("timezone", "UNKNOWN"), info.get("utc_offset", "")),
-             "  %-17s%s" % ("Python:", info["python"]),
-             "  %-17s%s" % ("ffmpeg:", yes(info["ffmpeg"])),
-             "  %-17s%s" % ("ffprobe:", yes(info["ffprobe"]))]
+             "  %-21s%s %s" % ("Computer:", OS_LABEL.get(info["os"], info["os"]), info["os_version"]),
+             "  %-21s%s (UTC%s)" % ("Time zone:", info.get("timezone", "UNKNOWN"), info.get("utc_offset", "")),
+             "  %-21s%s" % ("Python:", info["python"]),
+             "  %-21s%s" % ("ffmpeg:", yes(info["ffmpeg"])),
+             "  %-21s%s" % ("ffprobe:", yes(info["ffprobe"]))]
     for k, label in LABELS.items():
         v = info["apps"].get(k)
-        lines.append("  %-17s%s" % (label + ":", ("yes (%s)" % v) if v else "not found"))
+        lines.append("  %-21s%s" % (label + ":", ("yes (%s)" % v) if v else "not found"))
     best = info["best_edit_path"]
     msg = {
         "premiere_pro": "Editing: Premiere Pro (best). Your Editor will use it.",
         "davinci_resolve": "Editing: DaVinci Resolve. Your Editor will use it.",
         "final_cut_pro": "Editing: Final Cut Pro. Your Editor will use it.",
         "ffmpeg": "Editing: basic automatic cuts with ffmpeg. An editing app gives better results.",
-        "capcut_instructions": "Editing: CapCut, with step-by-step instructions from your Editor.",
+        "capcut_import": "Editing: CapCut, with a ready-to-drag assets pack and steps from your Editor.",
+        "imovie_import": "Editing: iMovie, with ready-cut clips and steps from your Editor.",
+        "shotcut_import": "Editing: Shotcut, with an XML/EDL timeline to import from your Editor.",
+        "kdenlive_import": "Editing: Kdenlive, with an XML/EDL timeline to import from your Editor.",
+        "avid_media_composer_import": "Editing: Avid, with an EDL/XML timeline to import from your Editor.",
         "instructions_only": "Editing: no editor found. You still get plans, scripts, captions and "
                              "step-by-step edit instructions. For automatic edits, install ffmpeg "
                              "(free) or an editing app.",

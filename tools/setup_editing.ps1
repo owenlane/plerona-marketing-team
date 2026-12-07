@@ -10,6 +10,15 @@ function Say([string]$m) { Write-Output $m }
 
 Say ""
 Say "Connecting your editing apps to your Editor..."
+# Every editing app: record what's installed and which ones the Editor prepares work for (no installs).
+$pyr = (Get-Command python3 -ErrorAction SilentlyContinue).Source
+if (-not $pyr) { $pyr = (Get-Command python -ErrorAction SilentlyContinue).Source }
+if ($pyr) {
+    $recArgs = @("tools/record_editing_apps.py")
+    if ($DryRun) { $recArgs += "--dry-run" }
+    if ($Yes) { $recArgs += "--yes" }
+    try { & $pyr @recArgs } catch {}
+}
 $pf = @($env:ProgramFiles, $env:ProgramW6432) | Where-Object { $_ } | Select-Object -Unique
 function Newest([string]$folder, [string]$exe) {
     $hits = foreach ($p in $pf) { Get-ChildItem -Path (Join-Path $p "Adobe") -Directory -Filter $folder -ErrorAction SilentlyContinue |

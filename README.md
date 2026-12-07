@@ -41,15 +41,24 @@ Each agent has its own chat in the Claude app sidebar.
 
 Example: `/edit footage/tuesday.mov 30-second reel, fast cuts, captions on`. You can also just talk normally. `/team` shows your team, `/help` shows the cheat sheet.
 
-## Editing (optional)
-- **Premiere Pro** (best), **DaVinci Resolve**, **Final Cut Pro**: the Editor plans the cut and either drives the app or gives you a ready-made edit file plus exact steps.
-- **CapCut**: step-by-step instructions (CapCut has no automation).
-- **No app**: if ffmpeg is installed, the Editor does basic cuts, vertical crops, zooms and sound leveling automatically. If not, you get the full edit plan and instructions.
+## Editing (optional): works with every editor
+The Editor plans each video once, then works with whatever you edit in:
+
+| App | How the Editor works with it | Automatic | You do | Needs / limits |
+|---|---|---|---|---|
+| **Premiere Pro** | Drives Premiere through a free plugin (MCP): cut, color/LUT, captions, sound, export | Whole edit | One-time: start the MCP Bridge panel | Node.js; Mac + Windows. Without the plugin: a timeline file (FCP7 XML) you import |
+| **After Effects** | Plugin (MCP) builds animated titles/overlays and renders them | Titles + overlays | One-time: allow scripts in Preferences | Node.js. Without the plugin: a script you run (File > Scripts) |
+| **Photoshop** | Plugin (community MCP) for thumbnails | Thumbnail | Nothing | Newer plugin. Without it: a script you run (File > Scripts) |
+| **Final Cut Pro** | Builds the whole timeline as an FCPXML: cuts, zooms, titles, captions, markers, music | Timeline | File > Import > XML, then export | Mac only; no automation API exists |
+| **DaVinci Resolve** | Studio: scripting API imports and renders. Free: FCPXML/EDL timeline | Studio: all. Free: timeline | Free: File > Import > Timeline, then render | External scripting is Studio-only |
+| **CapCut** | A ready-to-drag pack: cut clips (zooms done), captions file, music, numbered steps | Cuts, zooms, captions file | Drag in, follow ~8 steps, export | No API, project files are encrypted |
+| **iMovie, Shotcut, Kdenlive, Avid, Vegas…** | Timeline files (FCP7 XML, EDL), captions (SRT), or the clips pack | Cuts (+ zooms in XML) | Import, export | Titles/captions styling done in the app |
+| **No editing app** | ffmpeg renders the finished video | Whole edit (basic) | Nothing | ffmpeg (free) |
+
 - **Hands-free Premiere Pro + After Effects (+ Photoshop), Mac and Windows:** setup finds your Adobe apps and asks "Connect Premiere Pro to your Editor? (installs a free plugin)". Say **y** and your Editor drives Premiere (cut, color, captions, sound, export) and After Effects (animated overlays), one Adobe app at a time. It needs Node.js (free, nodejs.org). Plugins: `adobe-premiere-pro-mcp`, `@kumoproductions/mcp-aftereffects`, and the newer community `photoshop-mcp`. Run `bash tools/setup_editing.sh` anytime to connect later.
   - One-time in Premiere: Preferences > Plugins > enable UXP developer mode, restart, then Window > Extensions > **MCP Bridge (CEP)** > **Start Bridge**.
   - One-time in After Effects: Preferences > Scripting & Expressions > turn on **Allow Scripts to Write Files and Access Network**.
 - **Style packs:** give your Editor a folder with your style (a written spec, reference videos, a LUT, music and sound effects, fonts). See `templates/style-pack/README.md`. Use it in your consult (Question 13) or per edit: `/edit <link or file> <goal> <style pack folder>`.
-
 To send footage: drag the video file into the Editor chat, or paste a Google Drive link set to "Anyone with the link".
 
 ## Privacy

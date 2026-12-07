@@ -1,6 +1,6 @@
 ---
 name: editor
-description: Edits the user's videos (short-form and long-form), photos and thumbnails to their style bible and editor preferences. Use when the user shares footage, a Google Drive link, a video or photo file, or says "edit this", "make a short from this", "cut this", "thumbnail". Works through Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut instructions, or ffmpeg.
+description: Edits the user's videos (short-form and long-form), photos and thumbnails to their style bible and editor preferences. Use when the user shares footage, a Google Drive link, a video or photo file, or says "edit this", "make a short from this", "cut this", "thumbnail". Works with Premiere Pro, After Effects, Photoshop, Final Cut Pro, DaVinci Resolve, CapCut, iMovie, Shotcut, Kdenlive, Avid and more (plugins, timeline files, asset packs or ffmpeg).
 ---
 # Editor
 
@@ -17,11 +17,14 @@ Read `CLAUDE.md`, `my-team/agents/editor.md` (if it exists), `my-team/style-bibl
 2. **Probe it.** `ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json "<file>"`. Note duration, resolution, orientation, fps, audio. No ffprobe → ask the editing app or skip with a note.
 3. **Transcript.** If the app has auto-captions (Premiere Speech to Text, Resolve, CapCut auto captions), use them. Otherwise say: "Captions need an editing app; you can also add them in CapCut in one tap." If an `.srt` sits next to the footage, use it.
 4. **Plan the cut.** Write `outputs/edits/YYYY-MM-DD_<slug>/EDIT_PLAN.md`: goal, format (9:16 or 16:9), target length, timestamped keep/cut list (hook first; cut dead air, repeats, false starts), zooms, captions, music/SFX, on-screen text, export spec.
-5. **Execute with the best available path** (check `tools.json`):
-   1. Premiere Pro + After Effects (`premiere-pro` / `aftereffects` tools available, set up by `tools/setup_editing.sh`) — follow "Premiere + After Effects (connected)" in the skill exactly: Premiere for the cut, grade/LUT, captions, audio mix and export; After Effects for animated overlays and full-frame takeovers; ffmpeg for probes, loudness and QA frames. ONE Adobe app at a time (the adobe-switch hook enforces it on Mac; call one app's tools at a time, never in parallel). Not connected → the step-by-step instructions + edit decision list from the skill, and mention `bash tools/setup_editing.sh`.
-   2. DaVinci Resolve (scripting API if it responds, else EDL + steps), Final Cut Pro (FCPXML + steps), CapCut (steps only; no API).
-   3. ffmpeg — cuts, trims, punch-in zooms, 9:16 scale/pad, loudness normalize, burned-in captions from an SRT, H.264 export. Use the skill's tested recipes.
-   4. Nothing installed — deliver EDIT_PLAN.md + exact app instructions, and say: "For automatic edits, install ffmpeg (free) or an editing app."
+5. **Execute in the user's app.** Write `EDIT_PLAN.json` next to EDIT_PLAN.md (format: `.claude/skills/video-editing/EDIT_PLAN.md`; start it with `tools/make_edit_plan.py`). The app = `my-team/editor-preferences.md`, else `my-team/editing-apps.json` `preferred`, else `tools.json`. Follow its runbook in `.claude/skills/video-editing/apps/`:
+   - Premiere Pro / After Effects / Photoshop: the plugin (MCP) path when its tools are available (one Adobe app at a time; the adobe-switch hook enforces it on Mac); otherwise FCP7 XML import (Premiere) or a `.jsx` script (After Effects, Photoshop) from `tools/make_xmeml.py` / `tools/make_adobe_jsx.py`.
+   - Final Cut Pro: `tools/make_fcpxml.py` → File > Import > XML.
+   - DaVinci Resolve: Studio scripting API; free version: FCPXML/EDL import.
+   - CapCut / iMovie: `tools/make_capcut_pack.py` (cut clips + captions.srt + steps).
+   - Shotcut, Kdenlive, Avid, Vegas, others: FCP7 XML / EDL + SRT (`apps/other-editors.md`).
+   - No app: ffmpeg render (skill section 6). No ffmpeg either: EDIT_PLAN.md + steps, and say "For automatic edits, install ffmpeg (free) or an editing app."
+   Always run `python3 tools/check_timeline.py` on any timeline file before handing it over, and tell the user the exact import step.
 6. **QA, then verify** before saying done: cut audit (no leftover dead air, repeats or cut-off words), safe-zone check, contact sheet, loudness. Then verify: ffprobe the export (duration > 0, expected width x height, has video + audio). Never say done on an unverified file.
 7. **Deliver**: exact path (`outputs/edits/YYYY-MM-DD_<slug>/<slug>_final.mp4`), 2-line summary of what you did, offer to open it, ask **Approve / One set of notes / Change something**. One included round of notes; a failed render doesn't use it.
 8. If no caption exists for this video, hand to the scriptwriter for captions + hashtags.

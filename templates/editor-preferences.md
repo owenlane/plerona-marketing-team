@@ -3,7 +3,8 @@
 How your Editor cuts your videos. Change anything here and every future edit follows it.
 
 ## App
-- Editing app: <Premiere Pro | DaVinci Resolve | Final Cut Pro | CapCut | none>
+- Editing app: <Premiere Pro | After Effects (+ Premiere) | Final Cut Pro | DaVinci Resolve (free/Studio) | CapCut | iMovie | Shotcut | Kdenlive | Avid | none>
+- How the Editor delivers: <plugin control | timeline file to import (FCPXML / FCP7 XML / EDL) | assets pack + steps | ffmpeg render> (runbook: `.claude/skills/video-editing/apps/`)
 - Automatic path: <premiere_pro | davinci_resolve | final_cut_pro | ffmpeg | instructions only> (from `my-team/tools.json`)
 - Connected apps (from `.mcp.json`): <premiere-pro, aftereffects, photoshop, or none>
 

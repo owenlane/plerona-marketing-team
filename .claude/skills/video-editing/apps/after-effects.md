@@ -1,0 +1,5 @@
+# After Effects
+**Automatic (plugin connected):** `mcp__aftereffects__*` tools from `@kumoproductions/mcp-aftereffects`. Needs Preferences > Scripting & Expressions > **Allow Scripts to Write Files and Access Network** ON; any open dialog in AE blocks scripting until clicked. Build each overlay/takeover as its own comp at the plan's size/fps, render overlays as ProRes 4444 with alpha into `outputs/edits/<folder>/ae/`, then switch back to Premiere (one Adobe app at a time).
+**Fallback (no plugin):** `python3 tools/make_adobe_jsx.py aftereffects "<plan>"` writes a `.jsx` that builds one comp per title (takeover card or transparent overlay with a pop-in) and queues them for render.
+User: After Effects > **File > Scripts > Run Script File…** > pick the `.jsx` > click **Render** in the Render Queue. Files land in `outputs/edits/<folder>/ae/`. Place them on the top track in any editor.
+**Limits:** output-module template names differ by AE version/language; the script falls back to the default module if "High Quality with Alpha" isn't found (then set it in the Render Queue).
