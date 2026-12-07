@@ -1,0 +1,16 @@
+# Your team's private memory (created by the consult) - never committed
+my-team/*
+!my-team/README.md
+!my-team/.gitkeep
+
+# Everything the team makes for you
+outputs/*
+!outputs/.gitkeep
+footage/
+
+# System and editor junk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.local.json

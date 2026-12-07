@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)",
+      "Bash(python3 tools/*)",
+      "Bash(python tools/*)",
+      "Bash(ffmpeg:*)",
+      "Bash(ffprobe:*)",
+      "Bash(mkdir:*)",
+      "Bash(ls:*)",
+      "Bash(bash setup.sh*)",
+      "Bash(bash tools/*)",
+      "Bash(powershell*setup.ps1*)",
+      "Bash(powershell*ask-agent.ps1*)",
+      "Bash(claude -p*)",
+      "Bash(open outputs*)",
+      "Bash(open \"outputs*)",
+      "Bash(xdg-open outputs*)",
+      "Bash(xdg-open \"outputs*)"
+    ]
+  }
+}
