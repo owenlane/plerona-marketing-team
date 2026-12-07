@@ -16,7 +16,7 @@ Before answering anything (even "hi"), check: `my-team/client-profile.md` exists
   - In progress → "Welcome back. We were on Question X of 14." and continue from `next_question`.
   - Any yes-like reply starts it; "not now" means wait, don't nag. Do no other work until the consult is complete, unless they explicitly say "skip the consult": then fill the `my-team/` files with defaults marked `DEFAULT (skipped)`, set `"status":"complete"` with `"skipped": true`, do what they asked, and remind them later to run `/consult`.
 - Not complete, in the **Daily Assistant, Scriptwriter or Editor chat**: say in one line "Your Senior Manager runs a quick consult first. Open the Senior Manager chat and say 'let's go.'"
-- The consult is 14 questions, ONE per message, labelled "Question X of 14", saved after every answer (`.claude/commands/consult.md`). Only a chat can ask questions; subagents can only write files.
+- The consult is 14 questions, ONE per message, labelled "Question X of 14", all asked in order (never skip a number; if an earlier answer covered one, show it anyway and confirm: "You mentioned <X>. Anything to add, or should I use that?"), saved after every answer (`.claude/commands/consult.md`). Only a chat can ask questions; subagents can only write files.
 
 ## The team
 | Agent | Owns | Route here when the user says… |

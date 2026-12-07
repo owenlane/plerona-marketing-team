@@ -9,4 +9,4 @@ Check `my-team/consult-progress.json` and `my-team/client-profile.md`, then give
 - **Consult in progress**: "Welcome back. We were on Question X of 14. Ready to pick up where we left off?" (X = `next_question`).
 - **Consult complete**: "Welcome back, <first name>." plus their one next step in one line (e.g. "Ask your Scriptwriter for next week's scripts, or tell me how last week's videos did.").
 
-When they say yes (any yes-like reply: "sure", "let's go", "let's do it", "yeah", "ok", "ready"), run the consult exactly as written in `.claude/commands/consult.md`: one question per message. If they say "not now", reply "No problem. Just say 'let's go' when you're ready." and wait; don't nag.
+When they say yes (any yes-like reply: "sure", "let's go", "let's do it", "yeah", "ok", "ready"), run the consult exactly as written in `.claude/commands/consult.md`: one question per message, all 14 in order, never skipping a number. If they say "not now", reply "No problem. Just say 'let's go' when you're ready." and wait; don't nag.

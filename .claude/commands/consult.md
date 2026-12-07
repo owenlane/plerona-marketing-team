@@ -17,7 +17,7 @@ Before Question 1, silently run `python3 tools/check_setup.py --json my-team/too
   <the question>
   *Example: <one-line example>* (say skip if unsure)
 - Before the next question, acknowledge in at most 3 words ("Got it." / "Love it.").
-- Loose, rambling, voice-to-text answers are fine. Pull out what you need. If they answer a later question early, save it and don't ask it again (still keep the numbering; skip to the next unanswered one).
+- Loose, rambling, voice-to-text answers are fine. Pull out what you need. If they answer a later question early, save it. NEVER skip a question number: ask all 14 in order. If an earlier answer already covered one, still show its "Question X of 14" header and confirm it in one line: "You mentioned <X>. Anything to add, or should I use that?".
 - At most one short follow-up per question, only if something critical is missing (their name, what they do, their platforms). It keeps the same number: "**Question 3 of 14, quick follow-up**".
 - "skip" (or "not sure") → use a sensible default, write it as `DEFAULT (skipped): <value>`, move on.
 - After EACH answer, write `my-team/consult-progress.json`:
