@@ -40,7 +40,7 @@ Export: <spec>  →  outputs/edits/<folder>/<slug>_final.mp4
 **Zoom strength:** light 105–110%, medium 115%, strong 125%. A punch-in is fine; never call it a second camera angle.
 
 ## 2. Premiere Pro (preferred)
-**With a Premiere MCP server connected in this session** (the user set it up; this repo never installs one): confirm the connection with its status/verify tool, then: create a project in the work folder → import footage → new sequence matching the export spec (1080x1920 for shorts) → **duplicate the sequence before cutting** → Speech to Text transcript → cut by transcript (keep list) → zooms (Scale keyframes on the clip) → captions (Captions track from the transcript, styled per preferences, inside the safe area) → audio: Essential Sound > Dialogue, Loudness auto-match → export H.264 per spec → verify with ffprobe. Call tools one at a time and read back the timeline after each group of steps. If any call fails, say which and fall back to the steps below.
+**With the Premiere plugin connected** use section 2b. Otherwise (or for reference) the same steps: create a project in the work folder → import footage → new sequence matching the export spec (1080x1920 for shorts) → **duplicate the sequence before cutting** → Speech to Text transcript → cut by transcript (keep list) → zooms (Scale keyframes on the clip) → captions (Captions track from the transcript, styled per preferences, inside the safe area) → audio: Essential Sound > Dialogue, Loudness auto-match → export H.264 per spec → verify with ffprobe. Call tools one at a time and read back the timeline after each group of steps. If any call fails, say which and fall back to the steps below.
 
 **Without MCP — give the user these steps** (adapted to the plan):
 1. File > New > Project, save it in the work folder. Import the footage (drag it into the Project panel).
@@ -51,6 +51,26 @@ Export: <spec>  →  outputs/edits/<folder>/<slug>_final.mp4
 6. Audio: select the clips > Essential Sound > Dialogue > Loudness: Auto-Match.
 7. File > Export > Media: Format H.264, Match Source - High Bitrate, frame 1080x1920, 30 fps. Save into the work folder.
 Then ask the user for the exported file path and verify it with ffprobe.
+
+## 2b. Premiere + After Effects (connected) — the full automatic path
+Set up by `tools/setup_editing.sh` (Mac) / `tools/setup_editing.ps1` (Windows): it installs the free public plugins `adobe-premiere-pro-mcp` (Premiere), `@kumoproductions/mcp-aftereffects` (After Effects) and the community `photoshop-mcp` (Photoshop), then writes `.mcp.json` + `.claude/settings.local.json` for that computer. Tools appear as `mcp__premiere-pro__*`, `mcp__aftereffects__*`, `mcp__photoshop__*`.
+
+**One-time steps the user does (tell them if a check fails):**
+- Premiere: Preferences > Plugins > enable UXP developer mode (restart Premiere), then Window > Extensions > **MCP Bridge (CEP)** → Temp Directory `/tmp/premiere-mcp-bridge` (Windows: `%TEMP%\premiere-mcp-bridge`) → Save Configuration → **Start Bridge**.
+- After Effects: Preferences > Scripting & Expressions > **Allow Scripts to Write Files and Access Network** ON. Any pop-up in AE (missing files, compatibility report, Safe Mode) blocks scripting until it's clicked.
+- Photoshop (community plugin, newer and less proven): follow its README; if it fails, do thumbnails with ffmpeg or give Photoshop steps.
+
+**ONE ADOBE APP AT A TIME.** On Mac a PreToolUse hook runs `tools/adobe-switch.sh <app>` before every Adobe tool call: it quits the other Adobe apps gracefully (never force-quits), refuses if one has unsaved work, opens the needed app and waits until its plugin answers. Call one app's tools at a time, never in parallel; save before switching; hand work between apps through files on disk (rendered .mov with alpha, PNG), never live links. Check state with `bash tools/adobe-switch.sh status`.
+
+**Workflow** (each step: one tool call batch, then read back the result):
+1. Premiere first call: its connection/project-info tool. Report what's open. Failure → say exactly which check failed and use the fallback (section 2 steps).
+2. New project in the work folder (never touch the user's existing projects), import footage, sequence matching the export spec, **duplicate the sequence before cutting**.
+3. Transcript (Premiere Speech to Text) → cut by transcript per EDIT_PLAN (hook first, dead air, repeats, false starts).
+4. Style: apply the style pack / preferences: LUT + grade (Lumetri, LUT at the pack's strength), punch-in zooms, captions (Captions track from the transcript, pack's font/size/color, inside the safe area), audio mix (voice ~-14 LUFS, music from the pack's sound kit under the voice, SFX on cuts/takeovers).
+5. After Effects (switch apps): build animated overlays and full-frame takeovers the pack asks for as separate comps → render each to `outputs/edits/<folder>/ae/` (ProRes 4444 with alpha for overlays) → switch back to Premiere → place them on upper tracks.
+6. Export H.264 per spec to the work folder.
+7. **QA (ffmpeg)**: cut audit (watch-list of every cut timestamp; no clipped words or leftover pauses), safe-zone check (a frame with captions/overlays against the safe-area numbers), contact sheet (`ffmpeg -y -i "final.mp4" -vf "fps=1/2,scale=270:-2,tile=5x4" -frames:v 1 "contact.jpg"`), loudness (`ffmpeg -i "final.mp4" -af loudnorm=print_format=summary -f null -` → about -14 LUFS, peak under -1 dB), then the ffprobe verify in section 7. Fix and re-export anything that fails.
+8. Deliver the path; one round of notes; apply notes on the duplicated sequence.
 
 ## 3. DaVinci Resolve (free version works)
 - Scripting API (Studio, or free with scripting enabled in Preferences > System > General > External scripting using: Local): only if `DaVinciResolveScript` imports and `scriptapp("Resolve")` returns an object. Then: create project → import media → create timeline → append keep segments by frame range → set the render settings per spec → render to the work folder → verify.

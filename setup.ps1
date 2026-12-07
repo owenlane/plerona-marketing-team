@@ -119,6 +119,14 @@ if ($DryRun) {
     catch { Say "  (Couldn't save $sessionsFile; your chats still work.)" }
 }
 
+# ---- 2b. Connect editing apps (never blocks the chats) ---------------------
+if (Test-Path "tools\setup_editing.ps1") {
+    try {
+        if ($DryRun) { & powershell -ExecutionPolicy Bypass -File "tools\setup_editing.ps1" -DryRun }
+        else { & powershell -ExecutionPolicy Bypass -File "tools\setup_editing.ps1" }
+    } catch { Say "  (Skipped connecting editing apps; run tools\setup_editing.ps1 later.)" }
+}
+
 # ---- 3. Open them in the Claude desktop app --------------------------------
 function Open-Desktop([string]$id) {
     try {

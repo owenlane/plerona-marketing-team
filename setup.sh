@@ -147,6 +147,12 @@ else
   printf '%s\n' "$JSON" > "$SESSIONS" 2>/dev/null || say "  (Couldn't save $SESSIONS; your chats still work.)"
 fi
 
+# ---- 2b. Connect editing apps (never blocks the chats) ---------------------
+if [ -f tools/setup_editing.sh ]; then
+  if [ "$DRY" = 1 ]; then bash tools/setup_editing.sh --dry-run || true
+  else bash tools/setup_editing.sh || true; fi
+fi
+
 # ---- 3. Open them in the Claude desktop app --------------------------------
 open_desktop() {  # open_desktop <id>; needs a terminal (TTY), so wrap it with `script`
   local id="$1" out

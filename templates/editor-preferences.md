@@ -5,6 +5,11 @@ How your Editor cuts your videos. Change anything here and every future edit fol
 ## App
 - Editing app: <Premiere Pro | DaVinci Resolve | Final Cut Pro | CapCut | none>
 - Automatic path: <premiere_pro | davinci_resolve | final_cut_pro | ffmpeg | instructions only> (from `my-team/tools.json`)
+- Connected apps (from `.mcp.json`): <premiere-pro, aftereffects, photoshop, or none>
+
+## Style pack
+- Path: <absolute path to the style pack folder, or none>
+- From the pack: <LUT file, sound kit folder, fonts, reference videos, spec file>. The pack's specs win over everything below.
 
 ## Captions (on the video)
 - On or off: <on | off>

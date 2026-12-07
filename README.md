@@ -45,7 +45,10 @@ Example: `/edit footage/tuesday.mov 30-second reel, fast cuts, captions on`. You
 - **Premiere Pro** (best), **DaVinci Resolve**, **Final Cut Pro**: the Editor plans the cut and either drives the app or gives you a ready-made edit file plus exact steps.
 - **CapCut**: step-by-step instructions (CapCut has no automation).
 - **No app**: if ffmpeg is installed, the Editor does basic cuts, vertical crops, zooms and sound leveling automatically. If not, you get the full edit plan and instructions.
-- **Hands-free Premiere (optional, advanced):** Premiere Pro users can connect a Premiere Pro MCP server so the Editor works inside Premiere for you. Search "Premiere Pro MCP" to find one, and only install software you trust. It's not included here and you don't need it.
+- **Hands-free Premiere Pro + After Effects (+ Photoshop), Mac and Windows:** setup finds your Adobe apps and asks "Connect Premiere Pro to your Editor? (installs a free plugin)". Say **y** and your Editor drives Premiere (cut, color, captions, sound, export) and After Effects (animated overlays), one Adobe app at a time. It needs Node.js (free, nodejs.org). Plugins: `adobe-premiere-pro-mcp`, `@kumoproductions/mcp-aftereffects`, and the newer community `photoshop-mcp`. Run `bash tools/setup_editing.sh` anytime to connect later.
+  - One-time in Premiere: Preferences > Plugins > enable UXP developer mode, restart, then Window > Extensions > **MCP Bridge (CEP)** > **Start Bridge**.
+  - One-time in After Effects: Preferences > Scripting & Expressions > turn on **Allow Scripts to Write Files and Access Network**.
+- **Style packs:** give your Editor a folder with your style (a written spec, reference videos, a LUT, music and sound effects, fonts). See `templates/style-pack/README.md`. Use it in your consult (Question 13) or per edit: `/edit <link or file> <goal> <style pack folder>`.
 
 To send footage: drag the video file into the Editor chat, or paste a Google Drive link set to "Anyone with the link".
 

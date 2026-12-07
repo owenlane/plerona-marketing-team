@@ -48,8 +48,9 @@ Before Question 1, silently run `python3 tools/check_setup.py --json my-team/too
     *Example: Talking to camera and walk-and-talks. No dancing.*
 12. Which 1 to 3 creators do you want to be most like, and why? (links welcome)
     *Example: A calm, clear teacher in my niche, because they explain fast.*
-13. What editing style do you want? Reference videos you love, captions, pacing (fast/medium/slow), zooms, music, sound effects.
-    *Example: Big bold captions, fast, light zooms, quiet music.*
+13. What editing style do you want? Reference videos you love, captions, pacing (fast/medium/slow), zooms, music, sound effects. If you have a style pack folder (see `templates/style-pack/README.md`) or a reference video, give me its path or link.
+    *Example: Big bold captions, fast, light zooms, quiet music. Or: my style pack is in Desktop/my-style-pack.*
+    If they give a style pack or reference video: read it (every .md spec, list the LUT, sound kit, fonts, reference videos; follow paths it points to). Its explicit specs WIN over the defaults when you write the style bible and editor preferences, and record the pack's absolute path in `my-team/editor-preferences.md` under "Style pack".
 14. Which editing app do you have, if any? (Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut, none)
     Pre-fill from `my-team/tools.json`, e.g. "I see Premiere Pro on this computer. Use that?" If nothing was found: "I didn't find an editing app on this computer. Do you use one?"
 
